@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Top 20 Universities — A Student's Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --accent: #1a3a6b;
+    --accent-light: #e8eef8;
+    --accent-mid: #2a5298;
+    --gold: #c9a84c;
+    --ink: #1a1a2e;
+    --mist: #f5f5f2;
+    --border: rgba(26,26,46,0.1);
+    --radius: 12px;
+    --radius-sm: 7px;
+    --private: #4a1a6b;
+    --private-light: #f0eaf8;
+    --public: #0d4f38;
+    --public-light: #e4f5ee;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--mist); color: var(--ink); min-height: 100vh; font-size: 15px; line-height: 1.6; }
+
+  .hero { background: #0d0d1f; color: #fff; padding: 64px 24px 52px; text-align: center; position: relative; overflow: hidden; }
+  .hero::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(201,168,76,0.15) 0%, transparent 70%); pointer-events: none; }
+  .hero-eyebrow { font-size: 11px; font-weight: 500; letter-spacing: 0.16em; text-transform: uppercase; color: var(--gold); margin-bottom: 14px; }
+  .hero h1 { font-family: 'Playfair Display', serif; font-size: clamp(32px, 6vw, 58px); font-weight: 700; line-height: 1.1; margin-bottom: 16px; }
+  .hero p { font-size: 16px; color: rgba(255,255,255,0.6); max-width: 520px; margin: 0 auto 28px; font-weight: 300; }
+  .hero-pills { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  .hero-pill { font-size: 12px; padding: 5px 14px; border-radius: 99px; border: 1px solid rgba(255,255,255,0.15); color: rgba(255,255,255,0.65); }
+  .hero-pill.priv { border-color: rgba(150,100,220,0.4); color: #c4a8e8; }
+  .hero-pill.pub { border-color: rgba(30,160,100,0.4); color: #7ecfaa; }
+
+  .toolbar { background: #fff; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 50; padding: 0 20px; }
+  .toolbar-inner { max-width: 1100px; margin: 0 auto; display: flex; align-items: center; overflow-x: auto; scrollbar-width: none; }
+  .toolbar-inner::-webkit-scrollbar { display: none; }
+  .sys-tab { padding: 16px 20px; font-size: 13px; font-weight: 500; color: rgba(26,26,46,0.45); cursor: pointer; border: none; background: none; border-bottom: 2.5px solid transparent; white-space: nowrap; transition: all 0.2s; flex-shrink: 0; }
+  .sys-tab:hover { color: var(--ink); }
+  .sys-tab.active.all { color: var(--ink); border-color: var(--gold); }
+  .sys-tab.active.priv { color: var(--private); border-color: var(--private); }
+  .sys-tab.active.pub { color: var(--public); border-color: var(--public); }
+  .toolbar-divider { width: 1px; height: 20px; background: var(--border); margin: 0 8px; flex-shrink: 0; }
+  .view-btn { padding: 7px 13px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: none; font-size: 12px; font-weight: 500; color: rgba(26,26,46,0.5); cursor: pointer; flex-shrink: 0; transition: all 0.15s; }
+  .view-btn.active, .view-btn:hover { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+  .search-bar { max-width: 1100px; margin: 24px auto 16px; padding: 0 20px; }
+  .search-bar input { width: 100%; padding: 10px 16px; border: 1px solid var(--border); border-radius: var(--radius-sm); font-family: 'DM Sans', sans-serif; font-size: 14px; background: #fff; color: var(--ink); outline: none; transition: border-color 0.15s; }
+  .search-bar input:focus { border-color: var(--gold); }
+  .search-bar input::placeholder { color: rgba(26,26,46,0.35); }
+  .filter-chips { display: flex; gap: 6px; flex-wrap: wrap; max-width: 1100px; margin: 0 auto 20px; padding: 0 20px; }
+  .chip { font-size: 12px; padding: 4px 12px; border-radius: 99px; border: 1px solid var(--border); background: #fff; color: rgba(26,26,46,0.5); cursor: pointer; transition: all 0.15s; }
+  .chip:hover { border-color: var(--ink); color: var(--ink); }
+  .chip.active { background: var(--ink); color: #fff; border-color: var(--ink); font-weight: 500; }
+
+  .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; max-width: 1100px; margin: 0 auto; padding: 0 20px 40px; }
+  .campus-card { background: #fff; border-radius: var(--radius); border: 1px solid var(--border); padding: 20px; cursor: pointer; transition: transform 0.18s, box-shadow 0.18s, border-color 0.18s; position: relative; overflow: hidden; }
+  .campus-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; }
+  .campus-card.priv::before { background: var(--private); }
+  .campus-card.pub::before { background: var(--public); }
+  .campus-card:hover { transform: translateY(-2px); box-shadow: 0 6px 24px rgba(26,26,46,0.09); border-color: rgba(26,26,46,0.18); }
+  .rank-badge { position: absolute; top: 16px; right: 16px; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 500; }
+  .rank-badge.priv { background: var(--private-light); color: var(--private); }
+  .rank-badge.pub { background: var(--public-light); color: var(--public); }
+  .card-badge { font-size: 10px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; padding: 3px 9px; border-radius: 99px; display: inline-block; margin-bottom: 10px; }
+  .card-badge.priv { background: var(--private-light); color: var(--private); }
+  .card-badge.pub { background: var(--public-light); color: var(--public); }
+  .card-name { font-family: 'Playfair Display', serif; font-size: 17px; font-weight: 700; margin-bottom: 2px; line-height: 1.2; padding-right: 36px; }
+  .card-city { font-size: 12px; color: rgba(26,26,46,0.45); margin-bottom: 14px; }
+  .card-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+  .card-stat { background: var(--mist); border-radius: 7px; padding: 8px 10px; }
+  .card-stat .s-label { font-size: 10px; color: rgba(26,26,46,0.4); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 2px; }
+  .card-stat .s-val { font-size: 15px; font-weight: 500; color: var(--ink); }
+  .card-tags { display: flex; flex-wrap: wrap; gap: 4px; }
+  .card-tag { font-size: 11px; padding: 2px 8px; border-radius: 99px; border: 1px solid var(--border); color: rgba(26,26,46,0.5); }
+
+  #map-view { display: none; max-width: 1100px; margin: 0 auto; padding: 0 20px 40px; }
+  .map-container { background: #fff; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; position: relative; }
+  .map-container svg { width: 100%; display: block; }
+  .map-tip { position: absolute; background: #fff; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 14px; font-size: 12px; pointer-events: none; display: none; z-index: 10; max-width: 190px; box-shadow: 0 4px 16px rgba(26,26,46,0.1); line-height: 1.5; }
+  .map-tip strong { font-size: 13px; display: block; margin-bottom: 2px; color: var(--ink); }
+  .map-legend { display: flex; gap: 16px; flex-wrap: wrap; padding: 12px 16px; border-top: 1px solid var(--border); font-size: 12px; color: rgba(26,26,46,0.5); align-items: center; }
+  .leg-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; margin-right: 5px; }
+
+  #compare-view { display: none; max-width: 1100px; margin: 0 auto; padding: 0 20px 40px; }
+  .compare-heading { font-family: 'Playfair Display', serif; font-size: 22px; font-weight: 700; margin-bottom: 4px; }
+  .compare-sub { font-size: 13px; color: rgba(26,26,46,0.45); margin-bottom: 20px; }
+  .picker-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; margin-bottom: 24px; }
+  .slot { border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; min-height: 90px; background: #fff; position: relative; }
+  .slot-num { font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(26,26,46,0.35); margin-bottom: 8px; font-weight: 500; }
+  .slot select { width: 100%; font-family: 'DM Sans', sans-serif; font-size: 13px; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 6px 8px; background: var(--mist); color: var(--ink); outline: none; }
+  .slot-name { font-size: 14px; font-weight: 500; margin-top: 6px; color: var(--ink); }
+  .slot-city { font-size: 11px; color: rgba(26,26,46,0.4); }
+  .slot-clear { position: absolute; top: 10px; right: 10px; background: none; border: none; font-size: 18px; cursor: pointer; color: rgba(26,26,46,0.3); line-height: 1; }
+  .slot-clear:hover { color: var(--ink); }
+  .add-slot { border: 1.5px dashed var(--border); border-radius: var(--radius); padding: 14px; min-height: 90px; display: flex; align-items: center; justify-content: center; cursor: pointer; background: none; width: 100%; font-size: 13px; color: rgba(26,26,46,0.35); font-family: 'DM Sans', sans-serif; transition: all 0.15s; }
+  .add-slot:hover { border-color: var(--ink); color: var(--ink); background: #fff; }
+  .compare-table-wrap { overflow-x: auto; border-radius: var(--radius); border: 1px solid var(--border); background: #fff; }
+  .compare-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .compare-table th { font-weight: 500; font-size: 12px; color: rgba(26,26,46,0.5); text-align: left; padding: 14px 16px; border-bottom: 1px solid var(--border); white-space: nowrap; background: var(--mist); }
+  .compare-table th.campus-col { font-size: 14px; color: var(--ink); font-weight: 600; }
+  .compare-table td { padding: 12px 16px; border-bottom: 1px solid rgba(26,26,46,0.06); color: var(--ink); vertical-align: middle; }
+  .compare-table tr:last-child td { border-bottom: none; }
+  .compare-table .row-label { font-size: 12px; color: rgba(26,26,46,0.45); font-weight: 500; background: var(--mist); white-space: nowrap; border-right: 1px solid var(--border); }
+  .best { color: #0d6644; font-weight: 600; }
+  .worst { color: #7a1a1a; }
+  .mini-bar-wrap { display: flex; align-items: center; gap: 8px; }
+  .mini-bar-track { flex: 1; min-width: 50px; height: 5px; background: rgba(26,26,46,0.08); border-radius: 99px; position: relative; }
+  .mini-bar-fill { height: 5px; border-radius: 99px; position: absolute; left: 0; }
+  .mini-val { font-size: 12px; white-space: nowrap; }
+  .sat-wrap { display: flex; align-items: center; gap: 7px; }
+  .sat-track { width: 70px; height: 4px; background: rgba(26,26,46,0.08); border-radius: 99px; position: relative; display: inline-block; }
+  .sat-fill { height: 4px; border-radius: 99px; position: absolute; }
+  .ktags { display: flex; flex-wrap: wrap; gap: 4px; }
+  .ktag { font-size: 11px; padding: 2px 7px; border-radius: 99px; border: 1px solid var(--border); color: rgba(26,26,46,0.5); }
+  .compare-empty { text-align: center; padding: 48px; color: rgba(26,26,46,0.35); font-size: 14px; }
+  .compare-legend { font-size: 11px; color: rgba(26,26,46,0.35); text-align: center; margin-top: 12px; }
+  .compare-legend .g { color: #0d6644; } .compare-legend .r { color: #7a1a1a; }
+
+  .modal-bg { position: fixed; inset: 0; z-index: 200; background: rgba(26,26,46,0.45); display: none; align-items: center; justify-content: center; padding: 20px; }
+  .modal-bg.open { display: flex; }
+  .modal { background: #fff; border-radius: 16px; width: 100%; max-width: 560px; max-height: 90vh; overflow-y: auto; padding: 28px; }
+  .modal-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px; }
+  .modal-title { font-family: 'Playfair Display', serif; font-size: 24px; font-weight: 700; line-height: 1.1; margin-bottom: 3px; }
+  .modal-city { font-size: 13px; color: rgba(26,26,46,0.45); }
+  .close-modal { background: none; border: none; font-size: 24px; cursor: pointer; color: rgba(26,26,46,0.35); line-height: 1; padding: 0 0 0 12px; }
+  .close-modal:hover { color: var(--ink); }
+  .modal-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 20px; }
+  .modal-stat { background: var(--mist); border-radius: var(--radius-sm); padding: 12px; }
+  .modal-stat .label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; color: rgba(26,26,46,0.4); margin-bottom: 4px; }
+  .modal-stat .value { font-size: 17px; font-weight: 500; color: var(--ink); }
+  .modal-section-title { font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.08em; color: rgba(26,26,46,0.35); margin: 16px 0 8px; }
+  .modal-desc { font-size: 14px; color: rgba(26,26,46,0.65); line-height: 1.65; }
+  .modal-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .modal-tag { font-size: 12px; padding: 4px 11px; border-radius: 99px; border: 1px solid var(--border); color: rgba(26,26,46,0.55); }
+  .sat-bar-full { margin: 4px 0; }
+  .sat-bar-label { font-size: 12px; color: rgba(26,26,46,0.5); margin-bottom: 5px; }
+  .sat-bar-track { height: 7px; background: rgba(26,26,46,0.07); border-radius: 99px; position: relative; }
+  .sat-bar-fill { height: 7px; border-radius: 99px; position: absolute; }
+  .no-results { text-align: center; padding: 60px 20px; color: rgba(26,26,46,0.35); font-size: 15px; max-width: 1100px; margin: 0 auto; }
+  footer { background: #0d0d1f; color: rgba(255,255,255,0.4); text-align: center; padding: 28px 20px; font-size: 12px; margin-top: 20px; }
+  footer strong { color: rgba(255,255,255,0.7); }
+  @media (max-width: 600px) { .hero { padding: 48px 16px 40px; } .card-grid { grid-template-columns: 1fr; } .modal-stats { grid-template-columns: repeat(2, 1fr); } }
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="hero-eyebrow">US News National Rankings</div>
+  <h1>Top 20 Universities</h1>
+  <p>The most selective and celebrated universities in the country — compare academics, selectivity, and campus life.</p>
+  <div class="hero-pills">
+    <span class="hero-pill priv">14 Private</span>
+    <span class="hero-pill pub">6 Public</span>
+  </div>
+</header>
+
+<div class="toolbar">
+  <div class="toolbar-inner">
+    <button class="sys-tab active all" onclick="setType('all',this)">All</button>
+    <button class="sys-tab priv" onclick="setType('Private',this)">Private</button>
+    <button class="sys-tab pub" onclick="setType('Public',this)">Public</button>
+    <div class="toolbar-divider"></div>
+    <button class="view-btn active" id="vcard" onclick="setView('card')">Cards</button>
+    <button class="view-btn" id="vmap" onclick="setView('map')">Map</button>
+    <button class="view-btn" id="vcompare" onclick="setView('compare')">Compare</button>
+  </div>
+</div>
+<div class="search-bar"><input type="text" id="search" placeholder="Search by name, city, state, or program..." oninput="render()"></div>
+<div class="filter-chips" id="filter-chips"></div>
+
+<div id="card-view">
+  <div class="card-grid" id="card-grid"></div>
+  <div class="no-results" id="no-results" style="display:none">No schools match.</div>
+</div>
+<div id="map-view">
+  <div class="map-container">
+    <svg id="map-svg" viewBox="0 0 960 600"></svg>
+    <div class="map-tip" id="map-tip"></div>
+    <div class="map-legend">
+      <span><span class="leg-dot" style="background:#4a1a6b"></span>Private</span>
+      <span><span class="leg-dot" style="background:#0d4f38"></span>Public</span>
+      <span style="margin-left:auto;font-size:11px">Number inside = US News rank · Click to open</span>
+    </div>
+  </div>
+</div>
+<div id="compare-view">
+  <div style="margin-bottom:20px">
+    <div class="compare-heading">Compare top universities</div>
+    <div class="compare-sub">Select up to 4 schools to see them side by side</div>
+  </div>
+  <div class="picker-grid" id="picker-grid"></div>
+  <div id="compare-table-area"></div>
+</div>
+<div class="modal-bg" id="modal-bg" onclick="closeModal(event)">
+  <div class="modal" id="modal-inner"></div>
+</div>
+<footer>
+  <strong>Top 20 Universities — A Student's Guide</strong><br>
+  Rankings based on US News &amp; World Report. Data reflects approximate figures from recent admissions cycles.
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/topojson/3.0.2/topojson.min.js"></script>
+<script>
+const campuses = [
+  {id:"mit",rank:1,type:"Private",name:"MIT",full:"Massachusetts Institute of Technology",city:"Cambridge",state:"MA",founded:1861,enrollment:11574,acceptance:4,gpa:4.17,satLo:1510,satHi:1580,setting:"Urban",known:["Engineering","CS","Physics","Architecture","Economics"],tuition:"$59,750",mascot:"Tim the Beaver",desc:"The world's premier science and engineering institution. MIT's culture of 'mens et manus' (mind and hand) produces more patents and Nobel laureates per faculty member than virtually any university on earth.",lat:42.360,lng:-71.092},
+  {id:"stanford",rank:2,type:"Private",name:"Stanford",full:"Stanford University",city:"Stanford",state:"CA",founded:1885,enrollment:17249,acceptance:4,gpa:3.97,satLo:1500,satHi:1580,setting:"Suburban",known:["CS","Engineering","Business","Law","Medicine"],tuition:"$62,484",mascot:"The Stanford Tree",desc:"Located in Silicon Valley, Stanford sits at the crossroads of academia and entrepreneurship. Its proximity to tech giants and a culture of innovation make it arguably the most consequential university for the modern economy.",lat:37.427,lng:-122.170},
+  {id:"harvard",rank:3,type:"Private",name:"Harvard",full:"Harvard University",city:"Cambridge",state:"MA",founded:1636,enrollment:21000,acceptance:4,gpa:4.20,satLo:1500,satHi:1580,setting:"Urban",known:["Law","Medicine","Business","Government","Economics"],tuition:"$59,076",mascot:"John Harvard",desc:"The oldest university in the US and arguably the most recognized name in global higher education. Harvard's alumni include 8 US presidents, dozens of Nobel laureates, and countless world leaders.",lat:42.377,lng:-71.117},
+  {id:"yale",rank:5,type:"Private",name:"Yale",full:"Yale University",city:"New Haven",state:"CT",founded:1701,enrollment:14903,acceptance:5,gpa:4.14,satLo:1500,satHi:1580,setting:"Urban",known:["Law","Drama","Medicine","History","Political Science"],tuition:"$64,700",mascot:"Handsome Dan the Bulldog",desc:"One of the world's great research universities, Yale is celebrated for its extraordinary arts and humanities programs, residential college system, and its law school — widely considered the best in the nation.",lat:41.316,lng:-72.923},
+  {id:"princeton",rank:4,type:"Private",name:"Princeton",full:"Princeton University",city:"Princeton",state:"NJ",founded:1746,enrollment:10017,acceptance:4,gpa:3.90,satLo:1500,satHi:1580,setting:"College Town",known:["Economics","Public Policy","Engineering","Physics","Mathematics"],tuition:"$59,710",mascot:"The Tiger",desc:"Princeton's combination of a stunning residential campus, no-loan financial aid, and some of the most distinguished faculty in the world make it perennially one of the most desirable universities anywhere.",lat:40.345,lng:-74.655},
+  {id:"columbia",rank:12,type:"Private",name:"Columbia",full:"Columbia University",city:"New York",state:"NY",founded:1754,enrollment:32429,acceptance:4,gpa:4.11,satLo:1510,satHi:1580,setting:"Urban",known:["Journalism","Law","Business","Film","Public Health"],tuition:"$65,524",mascot:"Roar-ee the Lion",desc:"Located in the heart of New York City, Columbia combines Ivy League prestige with unparalleled access to finance, media, arts, and global institutions. Home to the famous Core Curriculum.",lat:40.808,lng:-73.962},
+  {id:"upenn",rank:7,type:"Private",name:"UPenn",full:"University of Pennsylvania",city:"Philadelphia",state:"PA",founded:1740,enrollment:28201,acceptance:7,gpa:3.90,satLo:1500,satHi:1580,setting:"Urban",known:["Business (Wharton)","Medicine","Law","Engineering","Nursing"],tuition:"$63,452",mascot:"The Quaker",desc:"Penn's Wharton School is the most famous undergraduate business program in the world. Combined with elite schools in medicine, law, and engineering, Penn is one of the most professionally oriented Ivy League schools.",lat:39.952,lng:-75.193},
+  {id:"duke",rank:6,type:"Private",name:"Duke",full:"Duke University",city:"Durham",state:"NC",founded:1838,enrollment:16606,acceptance:8,gpa:4.10,satLo:1500,satHi:1570,setting:"Suburban",known:["Medicine","Law","Business","Public Policy","Engineering"],tuition:"$63,054",mascot:"Blue Devil",desc:"Duke combines research excellence with a beautiful Gothic campus and elite athletics. Its medical center is among the best in the world, and the Nicholas School of the Environment is globally recognized.",lat:36.001,lng:-78.939},
+  {id:"caltech",rank:9,type:"Private",name:"Caltech",full:"California Institute of Technology",city:"Pasadena",state:"CA",founded:1891,enrollment:2397,acceptance:3,gpa:4.19,satLo:1530,satHi:1580,setting:"Suburban",known:["Physics","Engineering","CS","Astronomy","Chemistry"],tuition:"$60,864",mascot:"Bucky the Beaver",desc:"With fewer than 1,000 undergraduates, Caltech is the most intimate of the elite research universities. Its faculty-to-student ratio and sheer concentration of scientific achievement is unmatched.",lat:34.137,lng:-118.125},
+  {id:"jhu",rank:9,type:"Private",name:"Johns Hopkins",full:"Johns Hopkins University",city:"Baltimore",state:"MD",founded:1876,enrollment:27078,acceptance:7,gpa:3.90,satLo:1510,satHi:1570,setting:"Urban",known:["Medicine","Public Health","Engineering","International Studies","Nursing"],tuition:"$60,480",mascot:"Blue Jay",desc:"The first research university in the US, Johns Hopkins essentially invented the American research university model. Its medical school and public health programs are consistently ranked #1 in the nation.",lat:39.330,lng:-76.621},
+  {id:"northwestern",rank:9,type:"Private",name:"Northwestern",full:"Northwestern University",city:"Evanston",state:"IL",founded:1851,enrollment:21401,acceptance:7,gpa:4.05,satLo:1500,satHi:1570,setting:"Suburban",known:["Journalism","Theatre","Business (Kellogg)","Engineering","Medicine"],tuition:"$63,468",mascot:"Willie the Wildcat",desc:"Sitting on the shores of Lake Michigan, Northwestern is celebrated for its joint degree programs, elite journalism school (Medill), and Kellogg School of Management.",lat:42.056,lng:-87.675},
+  {id:"dartmouth",rank:12,type:"Private",name:"Dartmouth",full:"Dartmouth College",city:"Hanover",state:"NH",founded:1769,enrollment:6792,acceptance:6,gpa:3.90,satLo:1490,satHi:1570,setting:"Rural",known:["Business (Tuck)","Medicine","Engineering","Native American Studies","Liberal Arts"],tuition:"$62,430",mascot:"Keggy the Keg",desc:"The most rural of the Ivies, Dartmouth offers an intense residential community, a celebrated MBA program (Tuck), and a medical school in a beautiful New Hampshire setting.",lat:43.704,lng:-72.288},
+  {id:"brown",rank:9,type:"Private",name:"Brown",full:"Brown University",city:"Providence",state:"RI",founded:1764,enrollment:10696,acceptance:5,gpa:4.05,satLo:1490,satHi:1570,setting:"Urban",known:["Liberal Arts","Medicine","CS","Public Policy","Neuroscience"],tuition:"$65,146",mascot:"Bruno the Bear",desc:"Brown's Open Curriculum — which has no required courses — makes it the most academically flexible of the Ivy League schools. Students design their own education, fostering remarkable creativity and independence.",lat:41.826,lng:-71.403},
+  {id:"vanderbilt",rank:17,type:"Private",name:"Vanderbilt",full:"Vanderbilt University",city:"Nashville",state:"TN",founded:1873,enrollment:13800,acceptance:9,gpa:4.20,satLo:1500,satHi:1580,setting:"Urban",known:["Medicine","Law","Education","Business","Engineering"],tuition:"$60,348",mascot:"Mr. Commodore",desc:"Vanderbilt is one of the South's great universities and one of the most selective in the country, with world-class programs in medicine, education policy, and law, all set in vibrant Nashville.",lat:36.145,lng:-86.803},
+  {id:"uchicago",rank:12,type:"Private",name:"UChicago",full:"University of Chicago",city:"Chicago",state:"IL",founded:1890,enrollment:17731,acceptance:6,gpa:4.00,satLo:1500,satHi:1580,setting:"Urban",known:["Economics","Law","Social Sciences","Statistics","Humanities"],tuition:"$65,619",mascot:"Maroon Mascot",desc:"UChicago is legendary for intellectual rigor, the 'Chicago School' of economics, and a Core Curriculum that challenges every student. More economics Nobel laureates have come from UChicago than any other institution.",lat:41.789,lng:-87.601},
+  {id:"cornell",rank:12,type:"Private",name:"Cornell",full:"Cornell University",city:"Ithaca",state:"NY",founded:1865,enrollment:25473,acceptance:9,gpa:4.05,satLo:1480,satHi:1560,setting:"College Town",known:["Engineering","Hotel Administration","Agriculture","Architecture","Veterinary Medicine"],tuition:"$64,025",mascot:"Touchdown the Bear",desc:"The most diverse of the Ivies in terms of programs, Cornell offers everything from hotel administration to veterinary medicine to industrial labor relations. Set on a stunning gorge campus in upstate New York.",lat:42.448,lng:-76.480},
+  {id:"ucla",rank:15,type:"Public",name:"UCLA",full:"University of California, Los Angeles",city:"Los Angeles",state:"CA",founded:1919,enrollment:47310,acceptance:9,gpa:4.18,satLo:1290,satHi:1530,setting:"Urban",known:["Film","Medicine","Law","Engineering","Business"],tuition:"$13,804 in-state",mascot:"Joe & Josephine Bruin",desc:"The most applied-to university in the US and a perennial top public, UCLA combines elite research with one of the most sought-after college experiences in the country — set in the heart of Los Angeles.",lat:34.069,lng:-118.445},
+  {id:"umich",rank:15,type:"Public",name:"Michigan",full:"University of Michigan",city:"Ann Arbor",state:"MI",founded:1817,enrollment:48090,acceptance:18,gpa:3.92,satLo:1380,satHi:1540,setting:"College Town",known:["Business (Ross)","Engineering","Law","Medicine","Public Policy"],tuition:"$17,590 in-state",mascot:"Wolverine",desc:"Michigan is the gold standard of public research universities. Its Ross School of Business, Law School, and engineering programs are elite by any measure, and the Ann Arbor campus offers one of the great college experiences.",lat:42.278,lng:-83.738},
+  {id:"ucb",rank:17,type:"Public",name:"UC Berkeley",full:"University of California, Berkeley",city:"Berkeley",state:"CA",founded:1868,enrollment:45057,acceptance:11,gpa:4.15,satLo:1310,satHi:1540,setting:"Urban",known:["Engineering","Law","Business","Public Policy","Sciences"],tuition:"$14,312 in-state",mascot:"Oski the Bear",desc:"The flagship of the University of California system and the top-ranked public university in the world for much of the last century. Berkeley's culture of academic excellence and political engagement is unlike any other.",lat:37.872,lng:-122.259},
+  {id:"uva",rank:24,type:"Public",name:"UVA",full:"University of Virginia",city:"Charlottesville",state:"VA",founded:1819,enrollment:25698,acceptance:20,gpa:4.27,satLo:1350,satHi:1530,setting:"College Town",known:["Law","Commerce","Medicine","Architecture","Public Policy"],tuition:"$21,381 in-state",mascot:"CavMan",desc:"Founded by Thomas Jefferson, UVA's Academical Village is a UNESCO World Heritage Site and one of the most beautiful campuses in America. Its law and commerce programs are consistently ranked among the very best.",lat:38.033,lng:-78.508},
+];
+
+let currentType='all',currentFilter='all',currentView='card',compareSelected=['mit','stanford'];
+
+function typeColor(t){ return t==='Private'?'#4a1a6b':'#0d4f38'; }
+function typeCls(t){ return t==='Private'?'priv':'pub'; }
+
+function setType(t,el){
+  currentType=t;currentFilter='all';
+  document.querySelectorAll('.sys-tab').forEach(x=>x.classList.remove('active'));
+  el.classList.add('active');
+  buildChips();render();if(currentView==='map')drawMap();
+}
+function setView(v){
+  currentView=v;
+  ['card','map','compare'].forEach(x=>{document.getElementById(x+'-view').style.display='none';document.getElementById('v'+x).classList.remove('active');});
+  document.getElementById(v+'-view').style.display='block';document.getElementById('v'+v).classList.add('active');
+  if(v==='map')drawMap();if(v==='compare')renderCompare();
+}
+function getFiltered(){
+  const q=document.getElementById('search').value.toLowerCase();
+  return campuses.filter(c=>{
+    const mt=currentType==='all'||c.type===currentType;
+    const mf=currentFilter==='all'||c.setting===currentFilter;
+    const mq=!q||c.name.toLowerCase().includes(q)||c.full.toLowerCase().includes(q)||c.city.toLowerCase().includes(q)||c.state.toLowerCase().includes(q)||c.known.some(k=>k.toLowerCase().includes(q));
+    return mt&&mf&&mq;
+  });
+}
+function buildChips(){
+  const settings=[...new Set(campuses.filter(c=>currentType==='all'||c.type===currentType).map(c=>c.setting))].sort();
+  document.getElementById('filter-chips').innerHTML=
+    `<button class="chip ${currentFilter==='all'?'active':''}" onclick="setFilter('all')">All settings</button>`
+    +settings.map(s=>`<button class="chip ${currentFilter===s?'active':''}" onclick="setFilter('${s}')">${s}</button>`).join('');
+}
+function setFilter(f){currentFilter=f;buildChips();render();if(currentView==='map')drawMap();}
+
+function render(){
+  const data=getFiltered().sort((a,b)=>a.rank-b.rank);
+  const grid=document.getElementById('card-grid');
+  const none=document.getElementById('no-results');
+  if(!data.length){grid.innerHTML='';none.style.display='block';return;}
+  none.style.display='none';
+  grid.innerHTML=data.map(c=>`
+    <div class="campus-card ${typeCls(c.type)}" onclick="openModal('${c.id}')">
+      <div class="rank-badge ${typeCls(c.type)}">#${c.rank}</div>
+      <span class="card-badge ${typeCls(c.type)}">${c.type} · ${c.state}</span>
+      <div class="card-name">${c.full}</div>
+      <div class="card-city">${c.city}, ${c.state} · Est. ${c.founded}</div>
+      <div class="card-stats">
+        <div class="card-stat"><div class="s-label">Enrollment</div><div class="s-val">${c.enrollment.toLocaleString()}</div></div>
+        <div class="card-stat"><div class="s-label">Acceptance</div><div class="s-val">${c.acceptance}%</div></div>
+        <div class="card-stat"><div class="s-label">Avg GPA</div><div class="s-val">${c.gpa.toFixed(2)}</div></div>
+        <div class="card-stat"><div class="s-label">SAT range</div><div class="s-val" style="font-size:13px">${c.satLo}–${c.satHi}</div></div>
+      </div>
+      <div class="card-tags">${c.known.slice(0,3).map(k=>`<span class="card-tag">${k}</span>`).join('')}</div>
+    </div>`).join('');
+}
+
+function openModal(id){
+  const c=campuses.find(x=>x.id===id);
+  const color=typeColor(c.type);
+  const lp=((c.satLo-400)/1200*100).toFixed(1),wp=((c.satHi-c.satLo)/1200*100).toFixed(1);
+  document.getElementById('modal-inner').innerHTML=`
+    <div class="modal-header">
+      <div>
+        <span style="font-size:10px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;padding:3px 9px;border-radius:99px;display:inline-block;margin-bottom:8px;background:${c.type==='Private'?'var(--private-light)':'var(--public-light)'};color:${color}">
+          #${c.rank} National · ${c.type}
+        </span>
+        <div class="modal-title">${c.full}</div>
+        <div class="modal-city">${c.city}, ${c.state} · Founded ${c.founded} · ${c.setting}</div>
+      </div>
+      <button class="close-modal" onclick="closeModal()">×</button>
+    </div>
+    <div class="modal-stats">
+      <div class="modal-stat"><div class="label">Enrollment</div><div class="value">${c.enrollment.toLocaleString()}</div></div>
+      <div class="modal-stat"><div class="label">Acceptance</div><div class="value">${c.acceptance}%</div></div>
+      <div class="modal-stat"><div class="label">Avg GPA</div><div class="value">${c.gpa.toFixed(2)}</div></div>
+      <div class="modal-stat"><div class="label">Tuition</div><div class="value" style="font-size:12px">${c.tuition}</div></div>
+      <div class="modal-stat"><div class="label">Setting</div><div class="value" style="font-size:14px">${c.setting}</div></div>
+      <div class="modal-stat"><div class="label">Mascot</div><div class="value" style="font-size:12px;line-height:1.3">${c.mascot}</div></div>
+    </div>
+    <div class="modal-section-title">SAT scores (middle 50%)</div>
+    <div class="sat-bar-full" style="margin-bottom:16px">
+      <div class="sat-bar-label">Middle 50%: ${c.satLo}–${c.satHi} <span style="color:rgba(26,26,46,0.35);font-size:11px">(400–1600 scale)</span></div>
+      <div class="sat-bar-track"><div class="sat-bar-fill" style="left:${lp}%;width:${wp}%;background:${color}"></div></div>
+    </div>
+    <div class="modal-section-title">About</div>
+    <div class="modal-desc" style="margin-bottom:16px">${c.desc}</div>
+    <div class="modal-section-title">Known for</div>
+    <div class="modal-tags">${c.known.map(k=>`<span class="modal-tag">${k}</span>`).join('')}</div>`;
+  document.getElementById('modal-bg').classList.add('open');
+}
+function closeModal(e){if(!e||e.target===document.getElementById('modal-bg'))document.getElementById('modal-bg').classList.remove('open');}
+
+function drawMap(){
+  const svg=d3.select('#map-svg');svg.selectAll('*').remove();
+  const data=getFiltered();
+  const proj=d3.geoAlbersUsa().scale(1100).translate([480,300]);
+  const tip=document.getElementById('map-tip');
+  svg.append('rect').attr('width',960).attr('height',600).attr('fill','#f5f5f2');
+  d3.json('https://cdn.jsdelivr.net/npm/us-atlas@3/states-10m.json').then(us=>{
+    const path=d3.geoPath(proj);
+    svg.selectAll('path.st').data(topojson.feature(us,us.objects.states).features).join('path')
+      .attr('class','st').attr('d',path).attr('fill','#fff').attr('stroke','rgba(26,26,46,0.12)').attr('stroke-width',0.6);
+  }).catch(()=>{}).finally(()=>{
+    const r=14;
+    svg.selectAll('circle').data(data).join('circle')
+      .attr('cx',d=>{const p=proj([d.lng,d.lat]);return p?p[0]:0;})
+      .attr('cy',d=>{const p=proj([d.lng,d.lat]);return p?p[1]:0;})
+      .attr('r',r).attr('fill',d=>typeColor(d.type)).attr('fill-opacity',0.85)
+      .attr('stroke','#fff').attr('stroke-width',2).style('cursor','pointer')
+      .on('mouseover',function(event,d){
+        tip.style.display='block';
+        tip.innerHTML=`<strong>#${d.rank} ${d.full}</strong><span>${d.city}, ${d.state}</span><br>GPA ${d.gpa.toFixed(2)} · ${d.acceptance}% acceptance`;
+        const rect=document.getElementById('map-svg').getBoundingClientRect();
+        const p=proj([d.lng,d.lat]);
+        tip.style.left=Math.min(p[0]/960*rect.width+18,rect.width-200)+'px';
+        tip.style.top=Math.max(p[1]/600*rect.height-70,6)+'px';
+      })
+      .on('mouseout',()=>tip.style.display='none')
+      .on('click',(e,d)=>{tip.style.display='none';openModal(d.id);});
+    svg.selectAll('text.lbl').data(data).join('text')
+      .attr('x',d=>{const p=proj([d.lng,d.lat]);return p?p[0]:0;})
+      .attr('y',d=>{const p=proj([d.lng,d.lat]);return p?p[1]+4:0;})
+      .attr('text-anchor','middle').attr('font-size','9').attr('fill','#fff')
+      .attr('pointer-events','none').attr('font-weight','500')
+      .attr('font-family','DM Sans, sans-serif').text(d=>'#'+d.rank);
+  });
+}
+
+function renderCompare(){renderPickers();}
+function renderPickers(){
+  const grid=document.getElementById('picker-grid');grid.innerHTML='';
+  compareSelected.forEach((id,i)=>{
+    const c=campuses.find(x=>x.id===id);
+    const opts=campuses.sort((a,b)=>a.rank-b.rank).map(x=>`<option value="${x.id}" ${x.id===id?'selected':''}>#${x.rank} ${x.full}</option>`).join('');
+    const div=document.createElement('div');div.className='slot';
+    div.innerHTML=`<div class="slot-num">School ${i+1}</div>
+      <select onchange="swapSlot(${i},this.value)">${opts}</select>
+      <div class="slot-name">${c.full}</div>
+      <div class="slot-city">${c.city}, ${c.state} · #${c.rank}</div>
+      <button class="slot-clear" onclick="removeSlot(${i})">×</button>`;
+    grid.appendChild(div);
+  });
+  if(compareSelected.length<4){const btn=document.createElement('button');btn.className='add-slot';btn.textContent='+ Add school';btn.onclick=addSlot;grid.appendChild(btn);}
+  renderCompareTable();
+}
+function addSlot(){const used=new Set(compareSelected);const next=campuses.find(c=>!used.has(c.id));if(next){compareSelected.push(next.id);renderPickers();}}
+function removeSlot(i){compareSelected.splice(i,1);renderPickers();}
+function swapSlot(i,id){compareSelected[i]=id;renderPickers();}
+function hlClasses(vals,hiGood){
+  const nums=vals.map(v=>v===null?null:parseFloat(v));
+  const valid=nums.filter(v=>v!==null);
+  if(valid.length<2)return vals.map(()=>'');
+  const best=hiGood?Math.max(...valid):Math.min(...valid);
+  const worst=hiGood?Math.min(...valid):Math.max(...valid);
+  return nums.map(v=>{if(v===null)return '';if(v===best)return 'best';if(valid.length>=3&&v===worst)return 'worst';return '';});
+}
+function miniBar(val,min,max,color,label){
+  const pct=Math.round((val-min)/(max-min)*100);
+  return `<div class="mini-bar-wrap"><div class="mini-bar-track"><div class="mini-bar-fill" style="width:${pct}%;background:${color}"></div></div><span class="mini-val">${label}</span></div>`;
+}
+function satCell(lo,hi,color){
+  const lp=((lo-400)/1200*100).toFixed(1),wp=((hi-lo)/1200*100).toFixed(1);
+  return `<div class="sat-wrap"><div class="sat-track" style="width:76px"><div class="sat-fill" style="left:${lp}%;width:${wp}%;background:${color}"></div></div><span style="font-size:12px">${lo}–${hi}</span></div>`;
+}
+function renderCompareTable(){
+  const area=document.getElementById('compare-table-area');
+  if(compareSelected.length<2){area.innerHTML='<div class="compare-empty">Select at least 2 schools to compare</div>';return;}
+  const cs=compareSelected.map(id=>campuses.find(x=>x.id===id));
+  const thCells=`<th class="row-label"></th>`+cs.map(c=>`<th class="campus-col" style="min-width:140px">${c.name}<div style="font-size:11px;font-weight:400;color:rgba(26,26,46,0.4)">#${c.rank} · ${c.city}, ${c.state}</div></th>`).join('');
+  const rows=[
+    {label:'US News rank',fn:(c,i,hl)=>`<span class="${hl[i]}">#${c.rank}</span>`,vals:cs.map(c=>c.rank),hi:false},
+    {label:'Type',fn:c=>`<span style="font-size:12px;color:${typeColor(c.type)};font-weight:500">${c.type}</span>`},
+    {label:'Setting',fn:c=>c.setting},
+    {label:'Founded',fn:c=>c.founded},
+    {label:'Enrollment',fn:(c,i,hl)=>`<span class="${hl[i]}">${c.enrollment.toLocaleString()}</span>`,vals:cs.map(c=>c.enrollment),hi:true},
+    {label:'Acceptance',fn:c=>miniBar(c.acceptance,3,20,typeColor(c.type),c.acceptance+'%')},
+    {label:'Avg GPA',fn:(c,i,hl)=>`<span class="${hl[i]}">${c.gpa.toFixed(2)}</span>`,vals:cs.map(c=>c.gpa),hi:true},
+    {label:'SAT range',fn:c=>satCell(c.satLo,c.satHi,typeColor(c.type))},
+    {label:'Tuition',fn:c=>`<span style="font-size:12px">${c.tuition}</span>`},
+    {label:'Mascot',fn:c=>`<span style="font-size:12px;color:rgba(26,26,46,0.5)">${c.mascot}</span>`},
+    {label:'Known for',fn:c=>`<div class="ktags">${c.known.map(k=>`<span class="ktag">${k}</span>`).join('')}</div>`},
+    {label:'About',fn:c=>`<span style="font-size:12px;color:rgba(26,26,46,0.5);line-height:1.55;display:block">${c.desc.substring(0,160)}…</span>`},
+  ];
+  const rowHtml=rows.map(r=>{
+    const hls=r.vals?hlClasses(r.vals,r.hi):cs.map(()=>'');
+    return `<tr><td class="row-label">${r.label}</td>${cs.map((c,i)=>`<td>${r.fn(c,i,hls)}</td>`).join('')}</tr>`;
+  }).join('');
+  area.innerHTML=`<div class="compare-table-wrap"><table class="compare-table"><thead><tr>${thCells}</tr></thead><tbody>${rowHtml}</tbody></table></div>
+  <div class="compare-legend" style="margin-top:10px"><span class="g">Green</span> = best in group · <span class="r">Red</span> = lowest in group (3+ schools)</div>`;
+}
+
+buildChips();render();
+</script>
+</body>
+</html>
